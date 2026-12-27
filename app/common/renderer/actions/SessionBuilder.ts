@@ -1052,6 +1052,25 @@ function buildServerConnection(vendorProperties: VendorProperties): {
 }
 
 /**
+ * Retrieve the capabilities of a running session
+ */
+async function fetchSessionCaps(
+  sessionUrl: string,
+  headers?: Record<string, string>,
+): Promise<KeySessionCaps | undefined> {
+  const options = {headers, timeout: CONN_TIMEOUT};
+  try {
+    const url = `${sessionUrl}/appium/capabilities`;
+    const {value} = await fetchSessionInformation<{value: {capabilities: KeySessionCaps}}>({url, ...options});
+    return value.capabilities;
+  } catch {
+    // No longer supported since Appium 4, but cloud providers may only have this endpoint
+    const {value} = await fetchSessionInformation<{value: KeySessionCaps}>({url: sessionUrl, ...options});
+    return value;
+  }
+}
+
+/**
  * Attach to an already running session
  */
 async function attachToRunningSession(
@@ -1074,13 +1093,8 @@ async function attachToRunningSession(
     }
   } else {
     try {
-      const detailsUrl = `${serverUrl}/session/${attachSessId}`;
-      const res = await fetchSessionInformation<{value: KeySessionCaps}>({
-        url: detailsUrl,
-        headers,
-        timeout: CONN_TIMEOUT,
-      });
-      attachedSessionCaps = session.serverType === SERVER_TYPES.TESTMUAI ? unwrapTestMuAICaps(res.value) : res.value;
+      const caps = await fetchSessionCaps(`${serverUrl}/session/${attachSessId}`, headers);
+      attachedSessionCaps = session.serverType === SERVER_TYPES.TESTMUAI ? unwrapTestMuAICaps(caps) : caps;
     } catch (err) {
       // rethrow the error as session not running, but first log the original error to console
       log.error(err);
