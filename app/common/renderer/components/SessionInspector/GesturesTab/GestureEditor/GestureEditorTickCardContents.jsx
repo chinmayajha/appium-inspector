@@ -1,4 +1,4 @@
-import {Button, Input, Select, Space} from 'antd';
+import {Button, Input, InputNumber, Select, Space} from 'antd';
 import {useTranslation} from 'react-i18next';
 
 import {POINTER_DOWN_BTNS, POINTER_TYPES, POINTER_TYPES_MAP, TICK_PROPS} from '../../../../constants/gestures.js';
@@ -151,23 +151,19 @@ const TickButtonSelector = ({tick, getDefaultMoveDuration, pointers, setPointers
 const TickCoordsInput = ({tick, getDefaultMoveDuration, pointers, setPointers}) => (
   <center>
     <Space.Compact block>
-      <Input
-        className={styles.tickInputBox}
-        value={!isNaN(tick.x) ? tick.x : ''}
+      <InputNumber
+        styles={{root: {width: '100%'}, input: {textAlign: 'center'}}}
+        value={!isNaN(tick.x) ? tick.x : null}
         placeholder="X"
-        defaultValue={tick.x}
-        onChange={(e) =>
-          updateTickValues(tick, TICK_PROPS.X, e.target.value, getDefaultMoveDuration, pointers, setPointers)
-        }
+        controls={false}
+        onChange={(value) => updateTickValues(tick, TICK_PROPS.X, value, getDefaultMoveDuration, pointers, setPointers)}
       />
-      <Input
-        className={styles.tickInputBox}
-        value={!isNaN(tick.y) ? tick.y : ''}
+      <InputNumber
+        styles={{root: {width: '100%'}, input: {textAlign: 'center'}}}
+        value={!isNaN(tick.y) ? tick.y : null}
         placeholder="Y"
-        defaultValue={tick.y}
-        onChange={(e) =>
-          updateTickValues(tick, TICK_PROPS.Y, e.target.value, getDefaultMoveDuration, pointers, setPointers)
-        }
+        controls={false}
+        onChange={(value) => updateTickValues(tick, TICK_PROPS.Y, value, getDefaultMoveDuration, pointers, setPointers)}
       />
     </Space.Compact>
   </center>
