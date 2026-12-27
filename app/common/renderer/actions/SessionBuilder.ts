@@ -1061,13 +1061,16 @@ async function fetchSessionCaps(
   const options = {headers, timeout: CONN_TIMEOUT};
   try {
     const url = `${sessionUrl}/appium/capabilities`;
-    const {value} = await fetchSessionInformation<{value: {capabilities: KeySessionCaps}}>({url, ...options});
-    return value.capabilities;
-  } catch {
-    // No longer supported since Appium 4, but cloud providers may only have this endpoint
-    const {value} = await fetchSessionInformation<{value: KeySessionCaps}>({url: sessionUrl, ...options});
-    return value;
+    const {value} = await fetchSessionInformation<{value: {capabilities?: KeySessionCaps}}>({url, ...options});
+    if (value.capabilities) {
+      return value.capabilities;
+    }
+  } catch (err) {
+    log.warn(err);
   }
+  // No longer supported since Appium 4, but cloud providers may only have this endpoint
+  const {value} = await fetchSessionInformation<{value: KeySessionCaps}>({url: sessionUrl, ...options});
+  return value;
 }
 
 /**
