@@ -4,7 +4,9 @@ import {startServer as startAppiumFakeDriverServer} from '@appium/fake-driver';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 
 vi.mock('#local-polyfills', () => ({settings: {has: () => false, set: () => {}}}));
-vi.mock('../../app/common/renderer/utils/notification.js', () => ({notification: {error: vi.fn()}}));
+vi.mock('../../app/common/renderer/utils/notification.js', () => ({
+  notification: {error: vi.fn<(args: unknown) => void>()},
+}));
 
 import {newSession} from '../../app/common/renderer/actions/SessionBuilder.js';
 import {SET_SESSION_DETAILS} from '../../app/common/renderer/actions/SessionInspector.js';

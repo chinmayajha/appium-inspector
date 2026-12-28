@@ -1,4 +1,5 @@
 import type {Options} from '@wdio/types';
+import {isTimeoutError} from 'ky';
 import sanitize from 'sanitize-filename';
 
 import {
@@ -1066,6 +1067,9 @@ async function fetchSessionCaps(
       return value.capabilities;
     }
   } catch (err) {
+    if (isTimeoutError(err)) {
+      throw err;
+    }
     log.warn(err);
   }
   // No longer supported since Appium 4, but cloud providers may only have this endpoint
